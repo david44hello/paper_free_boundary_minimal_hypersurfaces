@@ -185,7 +185,7 @@ theorem norm_sq_le_of_trace (b : OrthonormalBasis (Fin n) ℝ E) {T : E →ₗ[�
       rw [div_pow]
       ring
 
-/-- **The coefficient of `|A|²` in the Caccioppoli inequality.**  With `α = 1 / (8 n)` and
+/-- **The coefficient of `|A|²` in the Caccioppoli inequality.**  Let `n ≥ 1`.  With `α = 1 / (8 n)` and
 `γ = 1 / (32 n (1 + α))` the coefficient `(1 + α) / n - k g - α g² - 4 (1 + α) γ` has a positive lower
 bound for `0 ≤ g ≤ 1` and `0 ≤ k ≤ 1 / (4 n)`. -/
 theorem caccioppoli_coefficient (hn : 1 ≤ n) {α γ k g : ℝ} (hα : α = 1 / (8 * n))
@@ -216,7 +216,7 @@ theorem caccioppoli_coefficient (hn : 1 ≤ n) {α γ k g : ℝ} (hα : α = 1 /
   rw [hmain, hcost]
   exact sub_le_sub (sub_le_sub (sub_le_sub le_rfl hkg) hag) le_rfl
 
-/-- The combination of the stability inequality with the Kato-Young inequality, for `0 < γ ≤ 1` and
+/-- The combination of the stability inequality with the Kato-Young inequality, for `n ≥ 1`, `0 < γ ≤ 1` and
 `0 ≤ g ≤ 1`: `(1 - γ) (1 - g²) - (1 + γ (1 - g²)) (1 + γ) (n - 1) / n - γ g² ≥ 1 / n - g² - 4 γ`. -/
 theorem stability_kato_combination (hn : 1 ≤ n) {γ g : ℝ} (hγ : 0 < γ) (hγ' : γ ≤ 1) (hg : 0 ≤ g)
     (hg' : g ≤ 1) :

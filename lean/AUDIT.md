@@ -1,6 +1,6 @@
 # Kernel dependencies
 
-Lean checked 98 declarations from the [claim map](CLAIM_MAP.tsv).
+Lean checked 102 declarations from the [claim map](CLAIM_MAP.tsv).
 Hypotheses in the theorem statements are separate from these kernel dependencies.
 
 | Declaration | Kernel axioms |
@@ -33,8 +33,10 @@ Hypotheses in the theorem statements are separate from these kernel dependencies
 | FreeBoundaryYau.exists_isOpen_eq_const | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.exists_limit_of_comparison | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.exists_lipschitzOnWith_extChartAt_symm | Classical.choice, Quot.sound, propext |
+| FreeBoundaryYau.exists_local_normal | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.exists_order_of_cells | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.exists_ordered_sheets | Classical.choice, Quot.sound, propext |
+| FreeBoundaryYau.exists_parity_cover | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.exists_sign_drop | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.exists_small_filling | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.exists_sweepout_away | Classical.choice, Quot.sound, propext |
@@ -49,6 +51,7 @@ Hypotheses in the theorem statements are separate from these kernel dependencies
 | FreeBoundaryYau.injOn_of_injOn_interior | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.integral_comp_smul_of_radial | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.integral_deriv_le_ncard | Classical.choice, Quot.sound, propext |
+| FreeBoundaryYau.integral_divergence_eq_zero | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.integral_eq_zero_of_weight | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.integral_polyPhase_le | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.inter_boundary_eq_freeBoundary | Classical.choice, Quot.sound, propext |
@@ -58,6 +61,7 @@ Hypotheses in the theorem statements are separate from these kernel dependencies
 | FreeBoundaryYau.isPathConnected_diff_of_null | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.laplacian_smoothMin_le | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.le_of_minimizing_below_barrier | Classical.choice, Quot.sound, propext |
+| FreeBoundaryYau.liesOnOneSide_of_reg | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.lower_estimate | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.map_add_smul_eq_of_two_vertices | Classical.choice, Quot.sound, propext |
 | FreeBoundaryYau.mass_add_sum_le | Classical.choice, Quot.sound, propext |

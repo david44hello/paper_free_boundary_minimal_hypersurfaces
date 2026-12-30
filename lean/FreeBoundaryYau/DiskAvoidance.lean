@@ -290,7 +290,7 @@ private lemma volume_badTranslations_zero {d : ℕ}
   · intro U r hr _ hU
     exact volume_badTranslations_le hf U r hr hU
 
-/-- There are arbitrarily small translations that move a Lipschitz image of a bounded planar set off a set of
+/-- For `n ≥ 1` there are arbitrarily small translations that move a Lipschitz image of a bounded planar set off a set of
 `(n - 1)`-dimensional measure zero in a space of dimension `n + 1`. -/
 theorem exists_translation_avoiding {n : ℕ} (hn : 1 ≤ n) {S : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (hS : μH[(n : ℝ) - 1] S = 0) {K : Set (EuclideanSpace ℝ (Fin 2))} (hK : Bornology.IsBounded K)
@@ -327,6 +327,84 @@ theorem exists_translation_avoiding {n : ℕ} (hn : 1 ≤ n) {S : Set (Euclidean
   have hpos : 0 < volume (ball (0 : EuclideanSpace ℝ (Fin (n + 1))) ε) :=
     isOpen_ball.measure_pos volume ⟨0, mem_ball_self hε⟩
   exact (not_lt_of_ge ((measure_mono hsub).trans hbad.le)) hpos
+
+private def coneImage {d : ℕ} (p v : EuclideanSpace ℝ (Fin d)) (R : ℝ)
+    (U : Set ((EuclideanSpace ℝ (Fin d) × ℝ) × ℝ)) : Set (EuclideanSpace ℝ (Fin d)) :=
+  {w | ∃ (z : EuclideanSpace ℝ (Fin d)) (a b : ℝ), ((z, a), b) ∈ U ∧ ‖z - p‖ ≤ R ∧ |b| ≤ R ∧
+    w = p + a • v + b • (z - p)}
+
+private lemma volume_coneImage_le {d : ℕ} (p v : EuclideanSpace ℝ (Fin d)) {R : ℝ} (hR : 0 ≤ R)
+    (U : Set ((EuclideanSpace ℝ (Fin d) × ℝ) × ℝ)) (r : ℝ) (hr : 0 < r)
+    (hU : ∀ x ∈ U, ∀ y ∈ U, dist x y ≤ r) :
+    volume (coneImage p v R U) ≤ ENNReal.ofReal (r ^ d) *
+      (ENNReal.ofReal ((‖v‖ + 2 * R + 1) ^ d) * volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1)) := by
+  rcases (coneImage p v R U).eq_empty_or_nonempty with he | ⟨w, hw⟩
+  · simp [he]
+  obtain ⟨z, a, b, hU₁, hz, hb, rfl⟩ := hw
+  have hsub : coneImage p v R U ⊆ ball (p + a • v + b • (z - p)) ((‖v‖ + 2 * R + 1) * r) := by
+    rintro _ ⟨z', a', b', hU₂, hz', hb', rfl⟩
+    have hd := hU _ hU₂ _ hU₁
+    change max (max (dist z' z) (dist a' a)) (dist b' b) ≤ r at hd
+    obtain ⟨hd₀, hdb⟩ := max_le_iff.mp hd
+    obtain ⟨hdz, hda⟩ := max_le_iff.mp hd₀
+    rw [Real.dist_eq] at hda hdb
+    rw [dist_eq_norm] at hdz
+    have h1 : p + a' • v + b' • (z' - p) - (p + a • v + b • (z - p)) =
+        (a' - a) • v + (b' - b) • (z' - p) + b • (z' - z) := by
+      module
+    rw [mem_ball, dist_eq_norm, h1]
+    have h2 : ‖(a' - a) • v‖ ≤ r * ‖v‖ := by
+      rw [norm_smul, Real.norm_eq_abs]; gcongr
+    have h3 : ‖(b' - b) • (z' - p)‖ ≤ r * R := by
+      rw [norm_smul, Real.norm_eq_abs]; gcongr
+    have h4 : ‖b • (z' - z)‖ ≤ R * r := by
+      rw [norm_smul, Real.norm_eq_abs]; gcongr
+    have h5 := norm_add₃_le (a := (a' - a) • v) (b := (b' - b) • (z' - p)) (c := b • (z' - z))
+    nlinarith
+  calc volume (coneImage p v R U)
+      ≤ volume (ball (p + a • v + b • (z - p)) ((‖v‖ + 2 * R + 1) * r)) := measure_mono hsub
+    _ = ENNReal.ofReal (((‖v‖ + 2 * R + 1) * r) ^ d) *
+        volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) := by
+      rw [Measure.addHaar_ball_of_pos volume _ (by positivity : 0 < (‖v‖ + 2 * R + 1) * r)]
+      simp [ENNReal.ofReal_pow (by positivity : 0 ≤ (‖v‖ + 2 * R + 1) * r)]
+    _ = _ := by
+      rw [mul_comm (‖v‖ + 2 * R + 1), mul_pow, ENNReal.ofReal_mul (pow_nonneg hr.le d), mul_assoc]
+
+/-- The planes through the line `p + ℝ v` and the points of a set of `(n - 1)`-dimensional measure zero fill
+only a null set of the space of dimension `n + 1`. -/
+theorem volume_cone_zero {n : ℕ} (hn : 1 ≤ n) {Z : Set (EuclideanSpace ℝ (Fin (n + 1)))}
+    (hZ : μH[(n : ℝ) - 1] Z = 0) (p v : EuclideanSpace ℝ (Fin (n + 1))) :
+    volume {w : EuclideanSpace ℝ (Fin (n + 1)) | ∃ z ∈ Z, ∃ a b : ℝ, w = p + a • v + b • (z - p)} = 0 := by
+  have hZ' : μH[((n - 1 : ℕ) : ℝ)] Z = 0 := by
+    rw [Nat.cast_sub hn, Nat.cast_one]
+    exact hZ
+  have hvol : volume (ball (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) ≠ ⊤ :=
+    ((measure_mono ball_subset_closedBall).trans_lt
+      (isCompact_closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1).measure_lt_top).ne
+  have hR : ∀ R : ℕ, volume (coneImage p v R ((Z ×ˢ Icc (-(R : ℝ)) R) ×ˢ Icc (-(R : ℝ)) R)) = 0 := by
+    intro R
+    have hprod := nullByDiameter_prod_interval
+      (nullByDiameter_prod_interval (nullByDiameter_of_hausdorff hZ') (Nat.cast_nonneg R))
+      (Nat.cast_nonneg R)
+    rw [Nat.sub_add_cancel hn] at hprod
+    refine hprod (fun U => volume (coneImage p v R U)) ?_
+      (ENNReal.ofReal ((‖v‖ + 2 * R + 1) ^ (n + 1)) *
+        volume (ball (0 : EuclideanSpace ℝ (Fin (n + 1))) 1))
+      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hvol) ?_
+    · intro ι _ U V hUV
+      have hsub : coneImage p v R U ⊆ ⋃ i, coneImage p v R (V i) := by
+        rintro w ⟨z, a, b, h1, h2⟩
+        obtain ⟨i, hi⟩ := mem_iUnion.mp (hUV h1)
+        exact mem_iUnion.mpr ⟨i, z, a, b, hi, h2⟩
+      exact le_trans (measure_mono hsub) (measure_iUnion_le _)
+    · intro U r hr _ hU
+      exact volume_coneImage_le p v (Nat.cast_nonneg R) U r hr hU
+  refine measure_mono_null ?_ (measure_iUnion_null hR)
+  rintro w ⟨z, hz, a, b, rfl⟩
+  obtain ⟨R, hR'⟩ := exists_nat_ge (max (max ‖z - p‖ |a|) |b|)
+  obtain ⟨h1, h2⟩ := max_le_iff.1 hR'
+  obtain ⟨h3, h4⟩ := max_le_iff.1 h1
+  exact mem_iUnion.2 ⟨R, z, a, b, ⟨⟨hz, abs_le.1 h4⟩, abs_le.1 h2⟩, h3, h2, rfl⟩
 
 private lemma uniform_neighborhood_of_compact {X Y : Type}
     [TopologicalSpace X] [MetricSpace Y] {D : Set X} (hD : IsCompact D)

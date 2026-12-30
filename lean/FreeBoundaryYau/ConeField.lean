@@ -172,7 +172,7 @@ private lemma cone_inner_sum [FiniteDimensional ℝ E]
 
 end
 
-/-- **The divergence of the spherical gradient field.**  Let
+/-- **The divergence of the spherical gradient field.**  Let `η` be differentiable at `|x|`, and let
 `X(x) = η(|x|) (e - ⟨x, e⟩ / |x|² x)`.  Along a subspace `P` that contains `x ≠ 0` its divergence is
 `- (dim P - 1) η(|x|) ⟨x, e⟩ / |x|²`.  So it has a sign where `⟨x, e⟩` has one, if `η > 0` and `dim P ≥ 2`. -/
 theorem sum_inner_fderiv_cone_field {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

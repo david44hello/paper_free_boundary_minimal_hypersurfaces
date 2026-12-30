@@ -23,8 +23,8 @@ open Set MeasureTheory
 
 namespace FreeBoundaryYau
 
-/-- **The projection error.**  The traces of a linear map over the hyperplanes orthogonal to the unit
-vectors `e` and `ν` differ by at most `2 z ‖A‖`, where `z ^ 2 = 1 - ⟨e, ν⟩ ^ 2`. -/
+/-- **The projection error.**  For unit vectors `e` and `ν` the numbers `⟨A e, e⟩` and `⟨A ν, ν⟩` differ by at most `2 z ‖A‖`, where
+`z ^ 2 = 1 - ⟨e, ν⟩ ^ 2`.  In finite dimension this is the difference of the traces of `A` over the hyperplanes orthogonal to `e` and `ν`. -/
 theorem abs_inner_sub_inner_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (A : E →L[ℝ] E) {e ν : E} (he : ‖e‖ = 1) (hν : ‖ν‖ = 1) :
     |inner ℝ (A e) e - inner ℝ (A ν) ν| ≤ 2 * √(1 - inner ℝ e ν ^ 2) * ‖A‖ := by

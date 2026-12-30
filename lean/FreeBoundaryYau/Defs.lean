@@ -222,7 +222,7 @@ def IsLocallyStable [NeZero n] (S : Set M) : Prop :=
           - ∫ y in regBoundary n S, -inner ℝ (nabla η y (ν y)) (ν y) * φ y ^ 2 ∂μHE[n - 1]
 
 /-- A **wall**: a nonempty connected closed support of a multiplicity-one free-boundary stationary
-integral `n`-varifold with the regularity (W1) and the stability (W2) of Section 2.  These are the
+integral `n`-varifold with the regularity (W1) and the two-sided case of the stability (W2) of Section 2.  These are the
 properties of `S` listed in Theorem 1.1. -/
 structure IsWall [NeZero n] (S : Set M) : Prop where
   isClosed : IsClosed S
@@ -361,7 +361,7 @@ variable [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
   [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
     (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
 
-/-- The Laplacian `Δ u = div (grad u)` of `u` in the orthonormal frame `e`. -/
+/-- The Laplacian `Δ u = div (grad u)` of the smooth function `u` in the orthonormal frame `e`. -/
 def laplacian (e : Fin (n + 1) → Field n M) (u : M → ℝ) (y : M) : ℝ :=
   ∑ i, hess e u y (e i y) (e i y)
 
@@ -383,7 +383,7 @@ variable (n : ℕ) [NeZero n] {M : Type*} [EMetricSpace M]
 
 variable (M) in
 /-- **The strict upper barrier for the distance to the boundary**: Bellettini, Li, Parise,
-Sarnataro, Lemma D.1, after Choe and Fraser, Lemmas 2.1 and 2.2.  If `M` is connected with nonempty
+Sarnataro, proof of Lemma D.1, after Choe and Fraser, Lemmas 2.1 and 2.2.  If `M` is connected with nonempty
 boundary, the Ricci curvature is nonnegative and the boundary is strictly mean convex, then near
 every interior point `x` a smooth function `u` with gradient `G` of length one lies above the
 distance to `∂M`, agrees with it at `x`, and has negative Laplacian `div G < 0` at `x`. -/
@@ -415,7 +415,7 @@ section
 open Set
 
 /-- For `φ 0 = 1`, `φ s = 0` for `s ≥ 1`, and `w > 0`: the map that moves the graph of `τ₁` to the graph of `τ₂`
-inside a collar of width `w`. -/
+and is the identity above `τ₁ + w`. -/
 noncomputable def collarMap {X : Type*} (τ₁ τ₂ : X → ℝ) (φ : ℝ → ℝ) (w : ℝ) (q : X × ℝ) : X × ℝ :=
   (q.1, q.2 + (τ₂ q.1 - τ₁ q.1) * φ ((q.2 - τ₁ q.1) / w))
 
@@ -568,15 +568,9 @@ variable [MeasurableSpace M] [BorelSpace M]
 variable (n) in
 /-- **The relative perimeter** `Per(E; U)` of a measurable set `E` in the open set `U`, or rather in the
 part of `U` in the interior of `M`.  The integral of the divergence is over `E`, and the fields have compact
-support in this part of `U`. -/
+support in this part of `U`.  The volume must be finite on compact sets, as it is for the Riemannian distance. -/
 def perimeter (E U : Set M) : ℝ≥0∞ :=
   ⨆ (X : Field n M) (_ : IsTestField U X), ENNReal.ofReal (∫ x in E, divergence X x ∂μHE[n + 1])
-
-variable (n) in
-/-- The divergence theorem in the open set `U`: the integral of the divergence of a test field is zero.
-The test fields have compact support in the interior of `M`, so there is no boundary term. -/
-def DivergenceTheoremOn (U : Set M) : Prop :=
-  ∀ X : Field n M, IsTestField U X → ∫ x, divergence X x ∂μHE[n + 1] = 0
 
 end
 
@@ -601,7 +595,7 @@ structure IsSweepout (p : ℕ) {X : Type} [MetricSpace X] (U : Set M) (τ : X �
   involutive : ∀ x, τ (τ x) = x
   free : ∀ x, τ x ≠ x
   measurable : ∀ x, MeasurableSet (E x)
-  /-- opposite points have complementary phases -/
+  /-- opposite points have complementary phases up to null sets -/
   odd : ∀ x, (E (τ x) ∩ U : Set M) =ᵐ[μHE[n + 1]] (U \ E x : Set M)
   /-- the family is continuous in volume -/
   continuous : ∀ x, Tendsto (fun y => (μHE[n + 1] : Measure M) (symmDiff (E y) (E x) ∩ U)) (𝓝 x) (𝓝 0)
@@ -658,7 +652,7 @@ open scoped ContDiff ENNReal
 /-- **The regions of Proposition 5.2.**  There is a Riemannian manifold `Q` of dimension `n + 1` with an
 open set `U` and two disjoint open subsets `U₁` and `U₂`, such that the `p`-width of `U₁` is at least `w`
 (for `p ≥ 1`), the half-volume perimeter of `U₂` is at least `j`, and the `(p + 1)`-width of `U` is at most
-`c`.  Moreover `c ≥ 0`, `U₂` has finite volume, and the divergence theorem holds in `U₁`. -/
+`c`.  Moreover `c ≥ 0`, and `U₂` has finite volume. -/
 def HasRegions (n p : ℕ) (w j c : ℝ) : Prop :=
   0 ≤ c ∧ ∃ (Q : Type) (_ : EMetricSpace Q) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) Q)
     (_ : RiemannianBundle (fun x : Q => TangentSpace (𝓡∂ (n + 1)) x))
@@ -668,7 +662,7 @@ def HasRegions (n p : ℕ) (w j c : ℝ) : Prop :=
     (_ : IsRiemannianManifold (𝓡∂ (n + 1)) Q)
     (_ : MeasurableSpace Q) (_ : BorelSpace Q) (U U₁ U₂ : Set Q),
     IsOpen U ∧ IsOpen U₁ ∧ IsOpen U₂ ∧ U₁ ⊆ U ∧ U₂ ⊆ U ∧ Disjoint U₁ U₂ ∧
-    (μHE[n + 1] : Measure Q) U₂ ≠ ⊤ ∧ DivergenceTheoremOn n U₁ ∧
+    (μHE[n + 1] : Measure Q) U₂ ≠ ⊤ ∧
     (1 ≤ p → ENNReal.ofReal w ≤ width n p U₁) ∧ ENNReal.ofReal j ≤ halfPerimeter n U₂ ∧
     width n (p + 1) U ≤ ENNReal.ofReal c
 
@@ -788,6 +782,60 @@ variable {Y : Type*} [MeasurableSpace Y]
 /-- The set `{(y, s) | P_v (s + τ y) < 0}` in the end `Y × [0, T]`, where `P_v (s) = ∑ v_j s ^ j`. -/
 def polyPhase {p : ℕ} (τ : Y → ℝ) (T : ℝ) (v : Fin (p + 1) → ℝ) : Set (Y × ℝ) :=
   {q | q.2 ∈ Icc 0 T ∧ ∑ j, v j * (q.2 + τ q.1) ^ (j : ℕ) < 0}
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Module VectorField
+
+open scoped ContDiff
+
+section Linear
+
+variable {m : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+end Linear
+
+variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+/-- The inverse of the preferred chart at `x`, on the target of the chart. -/
+def chartInv (x : M) : Euc (n + 1) → M := (extChartAt (𝓡∂ (n + 1)) x).symm
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Metric Module
+
+open scoped ContDiff
+
+section Functional
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+
+end Functional
+
+variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+/-- The set `S` in the preferred chart at `x`. -/
+def chartSet (x : M) (S : Set M) : Set (Euc (n + 1)) :=
+  {z | z ∈ (extChartAt (𝓡∂ (n + 1)) x).target ∧ chartInv x z ∈ S}
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Metric Module
+
+open scoped ContDiff NNReal
+
+/-- In the chart at `x` the set `S'` lies near `x` on one side of `S`: near `x` a `C¹` function `f` with nonzero derivative at `x` vanishes in the
+half space exactly on `S`, and it is nonnegative on `S'`. -/
+def LiesOnOneSide {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M] (S S' : Set M) (x : M) : Prop :=
+  ∃ N ∈ 𝓝 (extChartAt (𝓡∂ (n + 1)) x x), ∃ f : Euc (n + 1) → ℝ, (∀ z ∈ N, ContDiffAt ℝ 1 f z) ∧
+    fderiv ℝ f (extChartAt (𝓡∂ (n + 1)) x x) ≠ 0 ∧ (∀ z ∈ N, 0 ≤ z 0 → (z ∈ chartSet x S ↔ f z = 0)) ∧
+    ∀ z ∈ N, z ∈ chartSet x S' → 0 ≤ f z
 
 end
 

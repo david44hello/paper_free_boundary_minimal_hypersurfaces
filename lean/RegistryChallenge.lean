@@ -4,6 +4,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.Field.Basic
@@ -14,6 +15,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.ContDiff.RCLike
+public import Mathlib.Analysis.Calculus.Deriv.Abs
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -23,11 +25,16 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.DerivativeTest
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Calculus.FDeriv.Pi
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.Monotone
 public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Convex.Contractible
 public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
@@ -62,6 +69,7 @@ public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Lattice
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sort
+public import Mathlib.Data.Int.Order.Units
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Data.Set.Card
@@ -79,9 +87,12 @@ public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 public import Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita
 public import Mathlib.Geometry.Manifold.VectorBundle.LocalFrame
+public import Mathlib.Geometry.Manifold.VectorField.LieBracket
+public import Mathlib.LinearAlgebra.Determinant
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
@@ -118,21 +129,28 @@ public import Mathlib.Tactic
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Choose
 public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 public import Mathlib.Topology.Algebra.Polynomial
 public import Mathlib.Topology.Baire.Lemmas
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import Mathlib.Topology.Bases
 public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Compactness.LocallyCompact
 public import Mathlib.Topology.Connected.Clopen
+public import Mathlib.Topology.Connected.LocallyConnected
 public import Mathlib.Topology.Covering.Basic
 public import Mathlib.Topology.EMetricSpace.BoundedVariation
 public import Mathlib.Topology.EMetricSpace.Diam
+public import Mathlib.Topology.FiberBundle.Basic
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Homotopy.LocallyContractible
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Topology.IsLocalHomeomorph
@@ -361,7 +379,7 @@ def IsLocallyStable [NeZero n] (S : Set M) : Prop :=
           - ∫ y in regBoundary n S, -inner ℝ (nabla η y (ν y)) (ν y) * φ y ^ 2 ∂μHE[n - 1]
 
 /-- A **wall**: a nonempty connected closed support of a multiplicity-one free-boundary stationary
-integral `n`-varifold with the regularity (W1) and the stability (W2) of Section 2.  These are the
+integral `n`-varifold with the regularity (W1) and the two-sided case of the stability (W2) of Section 2.  These are the
 properties of `S` listed in Theorem 1.1. -/
 structure IsWall [NeZero n] (S : Set M) : Prop where
   isClosed : IsClosed S
@@ -500,7 +518,7 @@ variable [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
   [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
     (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
 
-/-- The Laplacian `Δ u = div (grad u)` of `u` in the orthonormal frame `e`. -/
+/-- The Laplacian `Δ u = div (grad u)` of the smooth function `u` in the orthonormal frame `e`. -/
 def laplacian (e : Fin (n + 1) → Field n M) (u : M → ℝ) (y : M) : ℝ :=
   ∑ i, hess e u y (e i y) (e i y)
 
@@ -522,7 +540,7 @@ variable (n : ℕ) [NeZero n] {M : Type*} [EMetricSpace M]
 
 variable (M) in
 /-- **The strict upper barrier for the distance to the boundary**: Bellettini, Li, Parise,
-Sarnataro, Lemma D.1, after Choe and Fraser, Lemmas 2.1 and 2.2.  If `M` is connected with nonempty
+Sarnataro, proof of Lemma D.1, after Choe and Fraser, Lemmas 2.1 and 2.2.  If `M` is connected with nonempty
 boundary, the Ricci curvature is nonnegative and the boundary is strictly mean convex, then near
 every interior point `x` a smooth function `u` with gradient `G` of length one lies above the
 distance to `∂M`, agrees with it at `x`, and has negative Laplacian `div G < 0` at `x`. -/
@@ -554,7 +572,7 @@ section
 open Set
 
 /-- For `φ 0 = 1`, `φ s = 0` for `s ≥ 1`, and `w > 0`: the map that moves the graph of `τ₁` to the graph of `τ₂`
-inside a collar of width `w`. -/
+and is the identity above `τ₁ + w`. -/
 noncomputable def collarMap {X : Type*} (τ₁ τ₂ : X → ℝ) (φ : ℝ → ℝ) (w : ℝ) (q : X × ℝ) : X × ℝ :=
   (q.1, q.2 + (τ₂ q.1 - τ₁ q.1) * φ ((q.2 - τ₁ q.1) / w))
 
@@ -707,15 +725,9 @@ variable [MeasurableSpace M] [BorelSpace M]
 variable (n) in
 /-- **The relative perimeter** `Per(E; U)` of a measurable set `E` in the open set `U`, or rather in the
 part of `U` in the interior of `M`.  The integral of the divergence is over `E`, and the fields have compact
-support in this part of `U`. -/
+support in this part of `U`.  The volume must be finite on compact sets, as it is for the Riemannian distance. -/
 def perimeter (E U : Set M) : ℝ≥0∞ :=
   ⨆ (X : Field n M) (_ : IsTestField U X), ENNReal.ofReal (∫ x in E, divergence X x ∂μHE[n + 1])
-
-variable (n) in
-/-- The divergence theorem in the open set `U`: the integral of the divergence of a test field is zero.
-The test fields have compact support in the interior of `M`, so there is no boundary term. -/
-def DivergenceTheoremOn (U : Set M) : Prop :=
-  ∀ X : Field n M, IsTestField U X → ∫ x, divergence X x ∂μHE[n + 1] = 0
 
 end
 
@@ -740,7 +752,7 @@ structure IsSweepout (p : ℕ) {X : Type} [MetricSpace X] (U : Set M) (τ : X �
   involutive : ∀ x, τ (τ x) = x
   free : ∀ x, τ x ≠ x
   measurable : ∀ x, MeasurableSet (E x)
-  /-- opposite points have complementary phases -/
+  /-- opposite points have complementary phases up to null sets -/
   odd : ∀ x, (E (τ x) ∩ U : Set M) =ᵐ[μHE[n + 1]] (U \ E x : Set M)
   /-- the family is continuous in volume -/
   continuous : ∀ x, Tendsto (fun y => (μHE[n + 1] : Measure M) (symmDiff (E y) (E x) ∩ U)) (𝓝 x) (𝓝 0)
@@ -797,7 +809,7 @@ open scoped ContDiff ENNReal
 /-- **The regions of Proposition 5.2.**  There is a Riemannian manifold `Q` of dimension `n + 1` with an
 open set `U` and two disjoint open subsets `U₁` and `U₂`, such that the `p`-width of `U₁` is at least `w`
 (for `p ≥ 1`), the half-volume perimeter of `U₂` is at least `j`, and the `(p + 1)`-width of `U` is at most
-`c`.  Moreover `c ≥ 0`, `U₂` has finite volume, and the divergence theorem holds in `U₁`. -/
+`c`.  Moreover `c ≥ 0`, and `U₂` has finite volume. -/
 def HasRegions (n p : ℕ) (w j c : ℝ) : Prop :=
   0 ≤ c ∧ ∃ (Q : Type) (_ : EMetricSpace Q) (_ : ChartedSpace (EuclideanHalfSpace (n + 1)) Q)
     (_ : RiemannianBundle (fun x : Q => TangentSpace (𝓡∂ (n + 1)) x))
@@ -807,7 +819,7 @@ def HasRegions (n p : ℕ) (w j c : ℝ) : Prop :=
     (_ : IsRiemannianManifold (𝓡∂ (n + 1)) Q)
     (_ : MeasurableSpace Q) (_ : BorelSpace Q) (U U₁ U₂ : Set Q),
     IsOpen U ∧ IsOpen U₁ ∧ IsOpen U₂ ∧ U₁ ⊆ U ∧ U₂ ⊆ U ∧ Disjoint U₁ U₂ ∧
-    (μHE[n + 1] : Measure Q) U₂ ≠ ⊤ ∧ DivergenceTheoremOn n U₁ ∧
+    (μHE[n + 1] : Measure Q) U₂ ≠ ⊤ ∧
     (1 ≤ p → ENNReal.ofReal w ≤ width n p U₁) ∧ ENNReal.ofReal j ≤ halfPerimeter n U₂ ∧
     width n (p + 1) U ≤ ENNReal.ofReal c
 
@@ -927,6 +939,60 @@ variable {Y : Type*} [MeasurableSpace Y]
 /-- The set `{(y, s) | P_v (s + τ y) < 0}` in the end `Y × [0, T]`, where `P_v (s) = ∑ v_j s ^ j`. -/
 def polyPhase {p : ℕ} (τ : Y → ℝ) (T : ℝ) (v : Fin (p + 1) → ℝ) : Set (Y × ℝ) :=
   {q | q.2 ∈ Icc 0 T ∧ ∑ j, v j * (q.2 + τ q.1) ^ (j : ℕ) < 0}
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Module VectorField
+
+open scoped ContDiff
+
+section Linear
+
+variable {m : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+end Linear
+
+variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+/-- The inverse of the preferred chart at `x`, on the target of the chart. -/
+def chartInv (x : M) : Euc (n + 1) → M := (extChartAt (𝓡∂ (n + 1)) x).symm
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Metric Module
+
+open scoped ContDiff
+
+section Functional
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+
+end Functional
+
+variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+/-- The set `S` in the preferred chart at `x`. -/
+def chartSet (x : M) (S : Set M) : Set (Euc (n + 1)) :=
+  {z | z ∈ (extChartAt (𝓡∂ (n + 1)) x).target ∧ chartInv x z ∈ S}
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Metric Module
+
+open scoped ContDiff NNReal
+
+/-- In the chart at `x` the set `S'` lies near `x` on one side of `S`: near `x` a `C¹` function `f` with nonzero derivative at `x` vanishes in the
+half space exactly on `S`, and it is nonnegative on `S'`. -/
+def LiesOnOneSide {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M] (S S' : Set M) (x : M) : Prop :=
+  ∃ N ∈ 𝓝 (extChartAt (𝓡∂ (n + 1)) x x), ∃ f : Euc (n + 1) → ℝ, (∀ z ∈ N, ContDiffAt ℝ 1 f z) ∧
+    fderiv ℝ f (extChartAt (𝓡∂ (n + 1)) x x) ≠ 0 ∧ (∀ z ∈ N, 0 ≤ z 0 → (z ∈ chartSet x S ↔ f z = 0)) ∧
+    ∀ z ∈ N, z ∈ chartSet x S' → 0 ≤ f z
 
 end
 
@@ -1322,7 +1388,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 end
 
-/-- **The divergence of the spherical gradient field.**  Let
+/-- **The divergence of the spherical gradient field.**  Let `η` be differentiable at `|x|`, and let
 `X(x) = η(|x|) (e - ⟨x, e⟩ / |x|² x)`.  Along a subspace `P` that contains `x ≠ 0` its divergence is
 `- (dim P - 1) η(|x|) ⟨x, e⟩ / |x|²`.  So it has a sign where `⟨x, e⟩` has one, if `η > 0` and `dim P ≥ 2`. -/
 theorem sum_inner_fderiv_cone_field {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -1429,7 +1495,7 @@ theorem norm_sq_le_of_trace (b : OrthonormalBasis (Fin n) ℝ E) {T : E →ₗ[�
       (1 + γ⁻¹) / n ^ 2 * LinearMap.trace ℝ E T ^ 2 := by
   sorry
 
-/-- **The coefficient of `|A|²` in the Caccioppoli inequality.**  With `α = 1 / (8 n)` and
+/-- **The coefficient of `|A|²` in the Caccioppoli inequality.**  Let `n ≥ 1`.  With `α = 1 / (8 n)` and
 `γ = 1 / (32 n (1 + α))` the coefficient `(1 + α) / n - k g - α g² - 4 (1 + α) γ` has a positive lower
 bound for `0 ≤ g ≤ 1` and `0 ≤ k ≤ 1 / (4 n)`. -/
 theorem caccioppoli_coefficient (hn : 1 ≤ n) {α γ k g : ℝ} (hα : α = 1 / (8 * n))
@@ -1438,7 +1504,7 @@ theorem caccioppoli_coefficient (hn : 1 ≤ n) {α γ k g : ℝ} (hα : α = 1 /
     1 / (2 * (n : ℝ)) + 1 / (8 * n ^ 2) ≤ (1 + α) / n - k * g - α * g ^ 2 - 4 * (1 + α) * γ := by
   sorry
 
-/-- The combination of the stability inequality with the Kato-Young inequality, for `0 < γ ≤ 1` and
+/-- The combination of the stability inequality with the Kato-Young inequality, for `n ≥ 1`, `0 < γ ≤ 1` and
 `0 ≤ g ≤ 1`: `(1 - γ) (1 - g²) - (1 + γ (1 - g²)) (1 + γ) (n - 1) / n - γ g² ≥ 1 / n - g² - 4 γ`. -/
 theorem stability_kato_combination (hn : 1 ≤ n) {γ g : ℝ} (hγ : 0 < γ) (hγ' : γ ≤ 1) (hg : 0 ≤ g)
     (hg' : g ≤ 1) :
@@ -1471,7 +1537,7 @@ theorem divergence_le_of_warped {n : ℕ} {κ ψ' F z : ℝ} (hκ : 0 ≤ κ) (h
 
 /-- **The mass estimate.**  Let `μ` be the mass measure of the limit, `ξ ≥ 0` the cutoff that is one on
 `Q`, `b ≤ - κ` with `κ ≥ 0` the divergence without the derivative of the cutoff, and `g` the term with this
-derivative, which is zero outside `B` and at most `C` on `B`.  If the first variation `∫ (ξ b + g)` is at least
+derivative, which is zero outside `B` and at most `C` on `B`.  Let `ξ b` and `g` be integrable.  If the first variation `∫ (ξ b + g)` is at least
 `- e`, then `κ μ(Q) ≤ C μ(B) + e`. -/
 theorem mass_le_of_first_variation {X : Type*} [MeasurableSpace X] (μ : Measure X)
     [IsFiniteMeasure μ] {Q B : Set X} (hQ : MeasurableSet Q) (hB : MeasurableSet B) {ξ b g : X → ℝ}
@@ -1779,7 +1845,7 @@ variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpac
   [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
     (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
 
-/-- **The trace estimate for the modified Riesz kernel.**  Let `r > 0` be a smooth function with
+/-- **The trace estimate for the modified Riesz kernel.**  Let `n ≥ 1`, and let `r > 0` be a smooth function with
 gradient of length one whose Hessian traces over hyperplanes are at least `(n - |∇^T r|²) / r - C r`,
 as for the distance to a point.  Let `K' = - w` with `w(t) = exp (l t) / t ^ (n - 1)`.  If `l r ≤ n`,
 then for every hyperplane, given by its unit normal `ν`, and every `A₀`,
@@ -1852,7 +1918,7 @@ variable [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
     (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
 
 /-- **The regularized minimum is a supersolution.**  Let `w₁` and `w₂` be smooth solutions of `Δ w + q w = 0`
-with a potential `q ≥ 0`.  Then their regularized minimum satisfies `Δ w + q w ≤ 0`, and its derivative
+with a potential `q ≥ 0`.  For `δ > 0` their regularized minimum satisfies `Δ w + q w ≤ 0`, and its derivative
 vanishes in every direction in which the derivatives of `w₁` and `w₂` vanish. -/
 theorem laplacian_smoothMin_le {e : Fin (n + 1) → Field n M} {V : Set M} (hV : IsOpen V)
     (hesm : ∀ i, ∀ y ∈ V, FieldSmoothAt ∞ (e i) y) (heon : ∀ y ∈ V, Orthonormal ℝ fun i => e i y)
@@ -1872,8 +1938,8 @@ section
 
 open Set MeasureTheory
 
-/-- **The projection error.**  The traces of a linear map over the hyperplanes orthogonal to the unit
-vectors `e` and `ν` differ by at most `2 z ‖A‖`, where `z ^ 2 = 1 - ⟨e, ν⟩ ^ 2`. -/
+/-- **The projection error.**  For unit vectors `e` and `ν` the numbers `⟨A e, e⟩` and `⟨A ν, ν⟩` differ by at most `2 z ‖A‖`, where
+`z ^ 2 = 1 - ⟨e, ν⟩ ^ 2`.  In finite dimension this is the difference of the traces of `A` over the hyperplanes orthogonal to `e` and `ν`. -/
 theorem abs_inner_sub_inner_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (A : E →L[ℝ] E) {e ν : E} (he : ‖e‖ = 1) (hν : ‖ν‖ = 1) :
     |inner ℝ (A e) e - inner ℝ (A ν) ν| ≤ 2 * √(1 - inner ℝ e ν ^ 2) * ‖A‖ := by
@@ -2060,7 +2126,7 @@ section
 
 open Set MeasureTheory
 
-/-- **Boundary monotonicity.**  Let `P ≥ 0` be nondecreasing on `(0, r₀)` and suppose the inequality
+/-- **Boundary monotonicity.**  Let `K, A ≥ 0`, let `P ≥ 0` be nondecreasing on `(0, r₀)` and suppose the inequality
 `(n - K s) P ≤ s (1 + K s) P' + A s (1 + K s) P` almost everywhere, which the Fermi radial field gives.  Then
 `exp (((n + 1) K + A) s) P(s) / s ^ n` is nondecreasing. -/
 theorem monotoneOn_of_fermi_inequality {n : ℕ} {r₀ K A : ℝ} (hK : 0 ≤ K) (hA : 0 ≤ A) {P : ℝ → ℝ}
@@ -2088,17 +2154,11 @@ variable [MeasurableSpace M] [BorelSpace M]
 
 variable [IsFiniteMeasureOnCompacts (μHE[n + 1] : Measure M)]
 
-/-- **The perimeter is superadditive** on disjoint sets.  The volume is finite on compact sets here, as it is for
+/-- **The perimeter is superadditive** in the region: for disjoint `U, V ⊆ W` the perimeters of `E` in `U` and in `V` add up to at most the
+perimeter of `E` in `W`.  The volume is finite on compact sets here, as it is for
 the Riemannian distance (`isFiniteMeasureOnCompacts_volume`). -/
 theorem perimeter_add_le {E U V W : Set M} (hd : Disjoint U V) (hU : U ⊆ W) (hV : V ⊆ W) :
     perimeter n E U + perimeter n E V ≤ perimeter n E W := by
-  sorry
-
-/-- The perimeter of the complement of a measurable set in `U` is at most the perimeter of the set, from the
-divergence theorem in `U`.  The volume is finite on compact sets. -/
-theorem perimeter_le_of_compl {E F U : Set M} (hE : MeasurableSet E) (hF : MeasurableSet F)
-    (hU : MeasurableSet U) (hdiv : DivergenceTheoremOn n U)
-    (hEF : (F ∩ U : Set M) =ᵐ[μHE[n + 1]] (U \ E : Set M)) : perimeter n F U ≤ perimeter n E U := by
   sorry
 
 /-- **Lower semicontinuity**: along a family that is continuous in volume, the members with perimeter at
@@ -2142,7 +2202,7 @@ theorem height_le_of_touching {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     u y ≤ 2 / 3 * L * ‖y - z₀‖ ^ (3 / 2 : ℝ) := by
   sorry
 
-/-- **The radius of the wedge.**  Let `G` be the set where the height is positive and let `φ s` be the
+/-- **The radius of the wedge.**  Let `n ≥ 1`.  Let `G` be the set where the height is positive and let `φ s` be the
 volume of `G ∩ B_s(y₀)`.  In the paper `- (c₁ - C₁ m r₀ ^ (3 / 2)) φ(s) + C₁ r₀ ^ (3 / 2) φ'(s)` bounds the
 change of the functional under the deletion of the wedge over `B_s(y₀)`.  If `r₀` is small and
 `B_{r₀}(y₀) ⊆ G`, then this expression is negative for some `s` between `r₀` and `2 r₀`. -/
@@ -2181,13 +2241,13 @@ theorem halfPerimeter_le_width [IsFiniteMeasureOnCompacts (μHE[n + 1] : Measure
 
 variable [IsFiniteMeasureOnCompacts (μHE[n + 1] : Measure M)]
 
+omit [IsFiniteMeasureOnCompacts (μHE[n + 1] : Measure M)] in
 /-- **The Lusternik-Schnirelmann inequality** in the proof of Proposition 5.2, `p ≥ 1`: let `U₁` and `U₂` be
-disjoint open subsets of the open set `U`, let `U₂` have finite volume and let the divergence theorem hold in
-`U₁`.  Then the widths satisfy `ω_p(U₁) + J(U₂) ≤ ω_{p + 1}(U)`.  The volume is finite on compact sets, as it is
-for the Riemannian distance (`isFiniteMeasureOnCompacts_volume`). -/
-theorem width_add_halfPerimeter_le {p : ℕ} (hp : 1 ≤ p) {U U₁ U₂ : Set M} (hU : IsOpen U) (hU₁ : IsOpen U₁)
+disjoint open subsets of the open set `U`, and let `U₂` have finite volume.  Then the widths satisfy
+`ω_p(U₁) + J(U₂) ≤ ω_{p + 1}(U)`. -/
+theorem width_add_halfPerimeter_le [IsRiemannianManifold (𝓡∂ (n + 1)) M] {p : ℕ} (hp : 1 ≤ p) {U U₁ U₂ : Set M} (hU : IsOpen U) (hU₁ : IsOpen U₁)
     (hU₂ : IsOpen U₂) (h₁ : U₁ ⊆ U) (h₂ : U₂ ⊆ U) (hd : Disjoint U₁ U₂)
-    (hfin : (μHE[n + 1] : Measure M) U₂ ≠ ⊤) (hdiv : DivergenceTheoremOn n U₁) :
+    (hfin : (μHE[n + 1] : Measure M) U₂ ≠ ⊤) :
     width n p U₁ + halfPerimeter n U₂ ≤ width n (p + 1) U := by
   sorry
 
@@ -2268,7 +2328,7 @@ theorem width_lt_width_succ {U : Set M} (hUm : MeasurableSet U)
     width n p U < width n (p + 1) U := by
   sorry
 
-/-- **Exclusion of the uncut case** in the proof of Proposition 2.9.  Let `U` have finite positive volume.
+/-- **Exclusion of the uncut case** in the proof of Proposition 2.9.  Let `n ≥ 1`, and let `U` have finite positive volume.
 Suppose that all widths of `U` are positive integer multiples of finitely many positive numbers, the areas of
 the walls, that they satisfy the Weyl bound, and that for every `p` almost minimal sweepouts come close to a
 compact totally disconnected set of phases that contains `1 - f` with `f`.  This is impossible. -/
@@ -2389,7 +2449,7 @@ open Set MeasureTheory Metric Filter
 
 open scoped MeasureTheory ContDiff Topology
 
-/-- There are arbitrarily small translations that move a Lipschitz image of a bounded planar set off a set of
+/-- For `n ≥ 1` there are arbitrarily small translations that move a Lipschitz image of a bounded planar set off a set of
 `(n - 1)`-dimensional measure zero in a space of dimension `n + 1`. -/
 theorem exists_translation_avoiding {n : ℕ} (hn : 1 ≤ n) {S : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (hS : μH[(n : ℝ) - 1] S = 0) {K : Set (EuclideanSpace ℝ (Fin 2))} (hK : Bornology.IsBounded K)
@@ -2535,7 +2595,7 @@ section
 
 open MeasureTheory Set Filter Topology
 
-/-- **The polynomial family along an odd map.**  Let `v` be a continuous map from the double cover `X` with deck
+/-- **The polynomial family along an odd map.**  Let the base `Y` have finite area, and let `v` be a continuous map from the double cover `X` with deck
 transformation `τ` to the coefficient vectors, with `v x ≠ 0` and `v (τ x) = - v x`.  Then the sets
 `{P_{v x} (s + σ) < 0}` of the product end `Y × [0, T]` are complementary at opposite points up to null sets, and
 they depend continuously in volume on `x`. -/
@@ -2598,6 +2658,146 @@ theorem sign_of_zeros_subset_null {n : ℕ} (hn : 2 ≤ n) {D G : Set (Euclidean
     (hD : Convex ℝ D) (hint : (interior D).Nonempty) (hG : μH[(n : ℝ) - 1] G = 0)
     {u : EuclideanSpace ℝ (Fin n) → ℝ} (hu : ContinuousOn u D) (hz : ∀ y ∈ D, u y = 0 → y ∈ G) :
     (∀ y ∈ D, 0 ≤ u y) ∨ ∀ y ∈ D, u y ≤ 0 := by
+  sorry
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Module VectorField Metric
+
+open scoped ContDiff ENNReal NNReal
+
+variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+  [IsManifold (𝓡∂ (n + 1)) ∞ M]
+
+variable [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
+    (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsRiemannianManifold (𝓡∂ (n + 1)) M] [MeasurableSpace M] [BorelSpace M]
+
+/-- **The divergence theorem** for smooth fields with compact support in the interior. -/
+theorem integral_divergence_eq_zero {X : Field n M} (hX : FieldSmoothOn ∞ X univ) {K : Set M}
+    (hK : IsCompact K) (hKi : ∀ y ∈ K, y ∉ (𝓡∂ (n + 1)).boundary M) (hX0 : ∀ y ∉ K, X y = 0) :
+    ∫ y, divergence X y ∂μHE[n + 1] = 0 := by
+  sorry
+
+/-- The perimeter of the complement of a measurable set in `U` is at most the perimeter of the set. -/
+theorem perimeter_le_of_compl {E F U : Set M} (hE : MeasurableSet E) (hF : MeasurableSet F)
+    (hU : MeasurableSet U) (hEF : (F ∩ U : Set M) =ᵐ[μHE[n + 1]] (U \ E : Set M)) :
+    perimeter n F U ≤ perimeter n E U := by
+  sorry
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Metric Module
+
+open scoped ContDiff
+
+universe u
+
+variable {n : ℕ} {M : Type u} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+  [IsManifold (𝓡∂ (n + 1)) ∞ M]
+
+variable [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
+    (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsRiemannianManifold (𝓡∂ (n + 1)) M] [MeasurableSpace M] [BorelSpace M]
+
+/-- **The parity cover** (a topological part of Lemma 2.4).  For finitely many disjoint walls `S i` there are a covering space `p : N → M`
+with `2 ^ k` sheets and signs `τ u i` for `u ∈ N` with the following properties.
+* `N` is a Hausdorff space, and compact if `M` is.  If `M` is compact and connected, each connected component of `N` is itself a covering
+  space of `M`.
+* Over the interior points of `M` outside all walls the signs are locally constant, and they number the sheets.  So every connected open
+  set of such points lifts to `N`.  At the other points of `N` the values of `τ` mean nothing.
+* Near a point of the regular part of `S i` in the interior of `M`, and near a point of its regular boundary, the complement of `S i` consists
+  of two connected sides, and `τ · i` is `1` over the interior points of one of them and `-1` over those of the other.
+* Near a touching point in the regular part there is a connected side whose closure contains all points of `S i` nearby.  `τ · i` has one
+  value over its interior points and the opposite value over those of the rest, the pinched side, which can be empty.
+* The lifted regular part of `S i` has a continuous unit normal `ν`, which points over interior points to the side `τ · i = 1`.
+* The points of `N` over the regular part of `S i` correspond to the pairs of a unit normal of `S i` and of `k - 1` further signs `θ`, which
+  are locally constant over `S i`.  So they correspond to `2 ^ (k - 1)` copies of the normal double cover. -/
+theorem exists_parity_cover [NeZero n] {k : ℕ} {S : Fin k → Set M} (hS : ∀ i, IsWall n (S i))
+    (hdisj : ∀ i j, i ≠ j → Disjoint (S i) (S j)) :
+    ∃ (N : Type u) (_ : TopologicalSpace N) (p : N → M) (τ : N → Fin k → ℤˣ), IsCoveringMap p ∧
+      T2Space N ∧ (CompactSpace M → CompactSpace N) ∧
+      (CompactSpace M → ConnectedSpace M → ∀ u₀, IsCoveringMap (fun u : connectedComponent u₀ => p u) ∧
+        ∀ y, ∃ u ∈ connectedComponent u₀, p u = y) ∧
+      (∀ y, Nat.card (p ⁻¹' {y}) = 2 ^ k) ∧
+      (∀ u, p u ∉ (𝓡∂ (n + 1)).boundary M → (∀ i, p u ∉ S i) → ∀ᶠ w in 𝓝 u, τ w = τ u) ∧
+      (∀ y, y ∉ (𝓡∂ (n + 1)).boundary M → (∀ i, y ∉ S i) → ∀ ε, ∃! u, p u = y ∧ τ u = ε) ∧
+      (∀ i u, p u ∈ reg n (S i) → (p u ∈ (𝓡∂ (n + 1)).boundary M → p u ∈ regBoundary n (S i)) → ∃ U ∈ 𝓝 u, ∃ P R : Set M,
+        IsOpen P ∧ IsOpen R ∧ IsPreconnected P ∧ IsPreconnected R ∧ Disjoint P R ∧ p u ∈ closure P ∧ p u ∈ closure R ∧
+        P ∪ R ∈ 𝓝[(S i)ᶜ] (p u) ∧
+        ∀ w ∈ U, p w ∉ (𝓡∂ (n + 1)).boundary M → (∀ j, p w ∉ S j) → (p w ∈ P → τ w i = 1) ∧ (p w ∈ R → τ w i = -1)) ∧
+      (∀ i u, p u ∈ regInterior n (S i) → p u ∈ (𝓡∂ (n + 1)).boundary M → ∃ U ∈ 𝓝 u, ∃ P R : Set M,
+        IsOpen P ∧ IsOpen R ∧ IsPreconnected P ∧ Disjoint P R ∧ (∀ᶠ y in 𝓝[S i] (p u), y ∈ closure P) ∧
+        P ∪ R ∈ 𝓝[(S i)ᶜ] (p u) ∧ ∃ δ : ℤˣ,
+        ∀ w ∈ U, p w ∉ (𝓡∂ (n + 1)).boundary M → (∀ j, p w ∉ S j) → (p w ∈ P → τ w i = δ) ∧ (p w ∈ R → τ w i = -δ)) ∧
+      ∀ i, ∃ (ν : ∀ u : N, TangentSpace (𝓡∂ (n + 1)) (p u)) (θ : N → Fin k → ℤˣ),
+        ContinuousOn (fun u => (⟨p u, ν u⟩ : TangentBundle (𝓡∂ (n + 1)) M)) (p ⁻¹' reg n (S i)) ∧
+        (∀ u, p u ∈ reg n (S i) → ‖ν u‖ = 1 ∧ ∀ v ∈ tangentPlane n (S i) (p u), inner ℝ (ν u) v = 0) ∧
+        (∀ u, p u ∉ (𝓡∂ (n + 1)).boundary M → p u ∈ reg n (S i) → ∀ δ : ℤˣ, ∃ U ∈ 𝓝 u, ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ w ∈ U,
+          p w = (extChartAt (𝓡∂ (n + 1)) (p u)).symm (extChartAt (𝓡∂ (n + 1)) (p u) (p u) +
+            t • (((δ : ℤ) : ℝ) • (show Euc (n + 1) from ν u))) → τ w i = δ) ∧
+        (∀ u, p u ∈ S i → ∀ᶠ w in 𝓝 u, ∀ j, j ≠ i → θ w j = θ u j) ∧
+        ∀ y ∈ reg n (S i), ∀ v : TangentSpace (𝓡∂ (n + 1)) y, ‖v‖ = 1 → (∀ w ∈ tangentPlane n (S i) y, inner ℝ v w = 0) →
+          ∀ c : Fin k → ℤˣ, ∃! u, (⟨p u, ν u⟩ : TangentBundle (𝓡∂ (n + 1)) M) = ⟨y, v⟩ ∧ ∀ j, j ≠ i → θ u j = c j := by
+  sorry
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Metric Module
+
+open scoped ContDiff ENNReal
+
+section Glue
+
+variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+  [IsManifold (𝓡∂ (n + 1)) ∞ M] [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
+    (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+
+end Glue
+
+variable {n : ℕ} [NeZero n] {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+  [IsManifold (𝓡∂ (n + 1)) ∞ M] [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
+    (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsRiemannianManifold (𝓡∂ (n + 1)) M] [MeasurableSpace M] [BorelSpace M]
+
+/-- **Two-sidedness near every point.**  Let `S` be closed, with a singular set of `(n - 1)`-dimensional measure zero.
+Then every point of `M` has a neighborhood in which the regular part of `S`, which is minimal by definition, has a continuous unit normal. -/
+theorem exists_local_normal {S : Set M} (hS : IsClosed S) (hsing : μH[(n : ℝ) - 1] (sing n S) = 0) (x : M) :
+    ∃ (W : Set M) (ν : Field n M), IsOpen W ∧ x ∈ W ∧
+      ContinuousOn (fun y => (⟨y, ν y⟩ : TangentBundle (𝓡∂ (n + 1)) M)) (reg n S ∩ W) ∧
+      ∀ q ∈ reg n S ∩ W, ‖ν q‖ = 1 ∧ ∀ v ∈ tangentPlane n S q, inner ℝ (ν q) v = 0 := by
+  sorry
+
+end
+
+section
+
+open Set Filter Topology MeasureTheory Bundle Manifold Metric Module
+
+open scoped ContDiff
+
+variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+  [IsManifold (𝓡∂ (n + 1)) ∞ M] [RiemannianBundle (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
+    (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
+  [IsRiemannianManifold (𝓡∂ (n + 1)) M] [MeasurableSpace M] [BorelSpace M]
+
+/-- **Common regular points** (proof of Lemma 2.3).  Let `n ≥ 2`, and let two hypersurfaces meet near a common regular point `x` only in a set of
+`(n - 1)`-dimensional measure zero.  Then `x` is a regular boundary point of both or of none, and the second hypersurface lies
+near `x` on one side of the first. -/
+theorem liesOnOneSide_of_reg [NeZero n] (hn : 2 ≤ n) {S S' U : Set M} {x : M} (hx : x ∈ reg n S) (hx' : x ∈ reg n S')
+    (hU : U ∈ 𝓝 x) (hnull : μH[(n : ℝ) - 1] (S ∩ S' ∩ U) = 0) :
+    (x ∈ regBoundary n S ↔ x ∈ regBoundary n S') ∧ LiesOnOneSide (n := n) S S' x := by
   sorry
 
 end

@@ -28,7 +28,7 @@ variable {n : ℕ} {M : Type*} [EMetricSpace M] [ChartedSpace (EuclideanHalfSpac
   [IsContMDiffRiemannianBundle (𝓡∂ (n + 1)) ∞ (Euc (n + 1))
     (fun x : M => TangentSpace (𝓡∂ (n + 1)) x)]
 
-/-- **The trace estimate for the modified Riesz kernel.**  Let `r > 0` be a smooth function with
+/-- **The trace estimate for the modified Riesz kernel.**  Let `n ≥ 1`, and let `r > 0` be a smooth function with
 gradient of length one whose Hessian traces over hyperplanes are at least `(n - |∇^T r|²) / r - C r`,
 as for the distance to a point.  Let `K' = - w` with `w(t) = exp (l t) / t ^ (n - 1)`.  If `l r ≤ n`,
 then for every hyperplane, given by its unit normal `ν`, and every `A₀`,

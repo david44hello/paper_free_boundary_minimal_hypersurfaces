@@ -61,7 +61,7 @@ theorem laplacian_eq_divAlong {e : Fin (n + 1) → Field n M} {y : M}
     laplacian e u y = divAlong (gradField e u) y ⊤ := (divAlong_top he).symm
 
 /-- **The regularized minimum is a supersolution.**  Let `w₁` and `w₂` be smooth solutions of `Δ w + q w = 0`
-with a potential `q ≥ 0`.  Then their regularized minimum satisfies `Δ w + q w ≤ 0`, and its derivative
+with a potential `q ≥ 0`.  For `δ > 0` their regularized minimum satisfies `Δ w + q w ≤ 0`, and its derivative
 vanishes in every direction in which the derivatives of `w₁` and `w₂` vanish. -/
 theorem laplacian_smoothMin_le {e : Fin (n + 1) → Field n M} {V : Set M} (hV : IsOpen V)
     (hesm : ∀ i, ∀ y ∈ V, FieldSmoothAt ∞ (e i) y) (heon : ∀ y ∈ V, Orthonormal ℝ fun i => e i y)

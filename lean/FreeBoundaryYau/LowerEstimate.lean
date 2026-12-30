@@ -26,14 +26,14 @@ namespace FreeBoundaryYau
 
 theorem HasRegions.add_le {n p : ℕ} {w j c : ℝ} (h : HasRegions n p w j c) (hp : 1 ≤ p) :
     w + j ≤ c := by
-  obtain ⟨hc, Q, _, _, _, _, _, _, _, _, U, U₁, U₂, h0, h1, h2, h1U, h2U, hd, hfin, hdiv, hw, hj, hwc⟩ := h
+  obtain ⟨hc, Q, _, _, _, _, _, _, _, _, U, U₁, U₂, h0, h1, h2, h1U, h2U, hd, hfin, hw, hj, hwc⟩ := h
   have := isFiniteMeasureOnCompacts_volume (n := n) (M := Q)
   have h3 := (add_le_add (hw hp) hj).trans
-    ((width_add_halfPerimeter_le hp h0 h1 h2 h1U h2U hd hfin hdiv).trans hwc)
+    ((width_add_halfPerimeter_le hp h0 h1 h2 h1U h2U hd hfin).trans hwc)
   exact (ENNReal.ofReal_le_ofReal_iff hc).1 (ENNReal.ofReal_add_le.trans h3)
 
 theorem HasRegions.le {n : ℕ} {w j c : ℝ} (h : HasRegions n 0 w j c) : j ≤ c := by
-  obtain ⟨hc, Q, _, _, _, _, _, _, _, _, U, U₁, U₂, h0, -, h2, -, h2U, -, hfin, -, -, hj, hwc⟩ := h
+  obtain ⟨hc, Q, _, _, _, _, _, _, _, _, U, U₁, U₂, h0, -, h2, -, h2U, -, hfin, -, hj, hwc⟩ := h
   have := isFiniteMeasureOnCompacts_volume (n := n) (M := Q)
   exact (ENNReal.ofReal_le_ofReal_iff hc).1 (hj.trans ((halfPerimeter_le_width h0 h2 h2U hfin 0).trans hwc))
 

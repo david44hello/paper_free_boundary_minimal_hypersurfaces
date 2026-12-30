@@ -104,7 +104,8 @@ theorem IsTestField.integrable {U : Set M} {X : Field n M} (hX : IsTestField U X
   exact (continuous_divergence hX.1).integrable_of_hasCompactSupport
     (HasCompactSupport.intro hC h0)
 
-/-- **The perimeter is superadditive** on disjoint sets.  The volume is finite on compact sets here, as it is for
+/-- **The perimeter is superadditive** in the region: for disjoint `U, V ⊆ W` the perimeters of `E` in `U` and in `V` add up to at most the
+perimeter of `E` in `W`.  The volume is finite on compact sets here, as it is for
 the Riemannian distance (`isFiniteMeasureOnCompacts_volume`). -/
 theorem perimeter_add_le {E U V W : Set M} (hd : Disjoint U V) (hU : U ⊆ W) (hV : V ⊆ W) :
     perimeter n E U + perimeter n E V ≤ perimeter n E W := by
@@ -135,10 +136,10 @@ theorem perimeter_add_le {E U V W : Set M} (hd : Disjoint U V) (hU : U ⊆ W) (h
   refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
   exact integral_congr_ae (Eventually.of_forall fun x => (divergence_add hX.1 hY.1 x).symm)
 
-/-- The perimeter of the complement of a measurable set in `U` is at most the perimeter of the set, from the
-divergence theorem in `U`.  The volume is finite on compact sets. -/
-theorem perimeter_le_of_compl {E F U : Set M} (hE : MeasurableSet E) (hF : MeasurableSet F)
-    (hU : MeasurableSet U) (hdiv : DivergenceTheoremOn n U)
+/-- The perimeter of the complement of a measurable set in `U` is at most the perimeter of the set, if the
+divergence theorem holds in `U`.  `perimeter_le_of_compl` is the statement without this hypothesis. -/
+theorem perimeter_le_of_compl_of_divergence {E F U : Set M} (hE : MeasurableSet E) (hF : MeasurableSet F)
+    (hU : MeasurableSet U) (hdiv : ∀ X : Field n M, IsTestField U X → ∫ x, divergence X x ∂μHE[n + 1] = 0)
     (hEF : (F ∩ U : Set M) =ᵐ[μHE[n + 1]] (U \ E : Set M)) : perimeter n F U ≤ perimeter n E U := by
   refine iSup₂_le fun X hX => ?_
   have hneg : IsTestField U (fun y => -X y : Field n M) := by

@@ -237,7 +237,7 @@ private lemma exists_inter_ball_deriv_bound {n : ℕ} (hn : 1 ≤ n)
     _ ≤ (n : ℝ) * 2 ^ n * φ s :=
       mul_le_mul_of_nonneg_left (hφ hs.1.le) (by positivity)
 
-/-- **The radius of the wedge.**  Let `G` be the set where the height is positive and let `φ s` be the
+/-- **The radius of the wedge.**  Let `n ≥ 1`.  Let `G` be the set where the height is positive and let `φ s` be the
 volume of `G ∩ B_s(y₀)`.  In the paper `- (c₁ - C₁ m r₀ ^ (3 / 2)) φ(s) + C₁ r₀ ^ (3 / 2) φ'(s)` bounds the
 change of the functional under the deletion of the wedge over `B_s(y₀)`.  If `r₀` is small and
 `B_{r₀}(y₀) ⊆ G`, then this expression is negative for some `s` between `r₀` and `2 r₀`. -/

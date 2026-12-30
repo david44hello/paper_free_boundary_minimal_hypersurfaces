@@ -105,7 +105,7 @@ private theorem integral_le_of_indicator_bound {X : Type*} [MeasurableSpace X]
 
 /-- **The mass estimate.**  Let `μ` be the mass measure of the limit, `ξ ≥ 0` the cutoff that is one on
 `Q`, `b ≤ - κ` with `κ ≥ 0` the divergence without the derivative of the cutoff, and `g` the term with this
-derivative, which is zero outside `B` and at most `C` on `B`.  If the first variation `∫ (ξ b + g)` is at least
+derivative, which is zero outside `B` and at most `C` on `B`.  Let `ξ b` and `g` be integrable.  If the first variation `∫ (ξ b + g)` is at least
 `- e`, then `κ μ(Q) ≤ C μ(B) + e`. -/
 theorem mass_le_of_first_variation {X : Type*} [MeasurableSpace X] (μ : Measure X)
     [IsFiniteMeasure μ] {Q B : Set X} (hQ : MeasurableSet Q) (hB : MeasurableSet B) {ξ b g : X → ℝ}

@@ -19,7 +19,7 @@ open MeasureTheory Set Filter Topology
 
 namespace FreeBoundaryYau
 
-/-- **The polynomial family along an odd map.**  Let `v` be a continuous map from the double cover `X` with deck
+/-- **The polynomial family along an odd map.**  Let the base `Y` have finite area, and let `v` be a continuous map from the double cover `X` with deck
 transformation `τ` to the coefficient vectors, with `v x ≠ 0` and `v (τ x) = - v x`.  Then the sets
 `{P_{v x} (s + σ) < 0}` of the product end `Y × [0, T]` are complementary at opposite points up to null sets, and
 they depend continuously in volume on `x`. -/

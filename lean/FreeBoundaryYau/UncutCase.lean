@@ -277,7 +277,7 @@ theorem width_lt_width_succ {U : Set M} (hUm : MeasurableSet U)
     fun x => (hc x).trans hcδ.le
   exact hfar x x.2 hx
 
-/-- **Exclusion of the uncut case** in the proof of Proposition 2.9.  Let `U` have finite positive volume.
+/-- **Exclusion of the uncut case** in the proof of Proposition 2.9.  Let `n ≥ 1`, and let `U` have finite positive volume.
 Suppose that all widths of `U` are positive integer multiples of finitely many positive numbers, the areas of
 the walls, that they satisfy the Weyl bound, and that for every `p` almost minimal sweepouts come close to a
 compact totally disconnected set of phases that contains `1 - f` with `f`.  This is impossible. -/

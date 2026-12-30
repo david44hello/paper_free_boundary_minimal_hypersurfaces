@@ -18,6 +18,10 @@ import FreeBoundaryYau
 #print axioms FreeBoundaryYau.isClosed_sing
 #print axioms FreeBoundaryYau.tangentPlane_eq_range
 #print axioms FreeBoundaryYau.sign_of_zeros_subset_null
+#print axioms FreeBoundaryYau.exists_local_normal
+#print axioms FreeBoundaryYau.liesOnOneSide_of_reg
+#print axioms FreeBoundaryYau.exists_parity_cover
+#print axioms FreeBoundaryYau.integral_divergence_eq_zero
 #print axioms FreeBoundaryYau.volume_eq_zero_of_pinched
 #print axioms FreeBoundaryYau.le_of_minimizing_below_barrier
 #print axioms FreeBoundaryYau.injOn_of_injOn_interior

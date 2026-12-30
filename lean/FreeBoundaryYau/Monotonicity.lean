@@ -94,7 +94,7 @@ theorem monotoneOn_exp_mul_div_pow {n : ℕ} {r₀ C : ℝ} {P : ℝ → ℝ} (h
     exact mul_nonneg (Real.exp_pos _).le (div_nonneg (hnonneg b hb) (pow_nonneg hb.1.le _))
   · exact le_of_log_deriv hmono h ha hb hab h0
 
-/-- **Boundary monotonicity.**  Let `P ≥ 0` be nondecreasing on `(0, r₀)` and suppose the inequality
+/-- **Boundary monotonicity.**  Let `K, A ≥ 0`, let `P ≥ 0` be nondecreasing on `(0, r₀)` and suppose the inequality
 `(n - K s) P ≤ s (1 + K s) P' + A s (1 + K s) P` almost everywhere, which the Fermi radial field gives.  Then
 `exp (((n + 1) K + A) s) P(s) / s ^ n` is nondecreasing. -/
 theorem monotoneOn_of_fermi_inequality {n : ℕ} {r₀ K A : ℝ} (hK : 0 ≤ K) (hA : 0 ≤ A) {P : ℝ → ℝ}

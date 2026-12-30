@@ -2,7 +2,7 @@
 module
 
 public import FreeBoundaryYau.Defs
-public import FreeBoundaryYau.Perimeter
+public import FreeBoundaryYau.DivergenceTheorem
 public import FreeBoundaryYau.CupPower
 
 /-!
@@ -155,8 +155,8 @@ variable [IsFiniteMeasureOnCompacts (μHE[n + 1] : Measure M)]
 
 /-- Over the closed set of parameters where the perimeter in `V` is at most `w < ω_p(V)`, the `p`-th power
 of the class of the double cover vanishes. -/
-theorem cupPowerVanishes_sublevel {p q : ℕ} {X : Type} [MetricSpace X] [CompactSpace X] {U V : Set M}
-    (hV : MeasurableSet V) (hVU : V ⊆ U) (hdiv : DivergenceTheoremOn n V) {τ : X → X} {E : X → Set M}
+theorem cupPowerVanishes_sublevel [IsRiemannianManifold (𝓡∂ (n + 1)) M] {p q : ℕ} {X : Type} [MetricSpace X] [CompactSpace X] {U V : Set M}
+    (hV : MeasurableSet V) (hVU : V ⊆ U) {τ : X → X} {E : X → Set M}
     (h : IsSweepout n p U τ E) {w : ℝ≥0∞} (hw : w < width n q V) :
     ∃ (A : Set X) (hAτ : ∀ x ∈ A, τ x ∈ A), IsClosed A ∧ (∀ x, perimeter n (E x) V ≤ w → x ∈ A) ∧
       CupPowerVanishes (fun x : A => (⟨τ x, hAτ x x.2⟩ : A)) q := by
@@ -166,21 +166,22 @@ theorem cupPowerVanishes_sublevel {p q : ℕ} {X : Type} [MetricSpace X] [Compac
   have hodd : ∀ x, (E (τ x) ∩ V : Set M) =ᵐ[μHE[n + 1]] (V \ E x : Set M) := fun x =>
     compl_ae_restrict hVU (h.odd x)
   have hAτ : ∀ x ∈ {x | perimeter n (E x) V ≤ w}, τ x ∈ {x | perimeter n (E x) V ≤ w} := fun x hx =>
-    (perimeter_le_of_compl (h.measurable x) (h.measurable _) hV hdiv (hodd x)).trans hx
+    (perimeter_le_of_compl (h.measurable x) (h.measurable _) hV (hodd x)).trans hx
   have hclosed : IsClosed {x | perimeter n (E x) V ≤ w} := isClosed_perimeter_le hV h.measurable hcont w
   refine ⟨_, hAτ, hclosed, fun x hx => hx, ?_⟩
   by_contra hne
   refine hw.not_ge (sInf_le ⟨{x | perimeter n (E x) V ≤ w}, inferInstance,
     isCompact_iff_compactSpace.1 hclosed.isCompact, _, _, h.restrict hVU hAτ hne, fun x => x.2⟩)
 
+omit [IsFiniteMeasureOnCompacts (μHE[n + 1] : Measure M)] in
 /-- **The Lusternik-Schnirelmann inequality** in the proof of Proposition 5.2, `p ≥ 1`: let `U₁` and `U₂` be
-disjoint open subsets of the open set `U`, let `U₂` have finite volume and let the divergence theorem hold in
-`U₁`.  Then the widths satisfy `ω_p(U₁) + J(U₂) ≤ ω_{p + 1}(U)`.  The volume is finite on compact sets, as it is
-for the Riemannian distance (`isFiniteMeasureOnCompacts_volume`). -/
-theorem width_add_halfPerimeter_le {p : ℕ} (hp : 1 ≤ p) {U U₁ U₂ : Set M} (hU : IsOpen U) (hU₁ : IsOpen U₁)
+disjoint open subsets of the open set `U`, and let `U₂` have finite volume.  Then the widths satisfy
+`ω_p(U₁) + J(U₂) ≤ ω_{p + 1}(U)`. -/
+theorem width_add_halfPerimeter_le [IsRiemannianManifold (𝓡∂ (n + 1)) M] {p : ℕ} (hp : 1 ≤ p) {U U₁ U₂ : Set M} (hU : IsOpen U) (hU₁ : IsOpen U₁)
     (hU₂ : IsOpen U₂) (h₁ : U₁ ⊆ U) (h₂ : U₂ ⊆ U) (hd : Disjoint U₁ U₂)
-    (hfin : (μHE[n + 1] : Measure M) U₂ ≠ ⊤) (hdiv : DivergenceTheoremOn n U₁) :
+    (hfin : (μHE[n + 1] : Measure M) U₂ ≠ ⊤) :
     width n p U₁ + halfPerimeter n U₂ ≤ width n (p + 1) U := by
+  have := isFiniteMeasureOnCompacts_volume (n := n) (M := M)
   obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
   refine le_sInf ?_
   rintro c ⟨X, _, _, τ, E, hE, hc⟩
@@ -190,7 +191,7 @@ theorem width_add_halfPerimeter_le {p : ℕ} (hp : 1 ≤ p) {U U₁ U₂ : Set M
   have key : ∀ w < width n (q + 1) U₁,
       (∀ x, perimeter n (E x) U₁ ≤ w ∨ perimeter n (E x) U₂ < halfPerimeter n U₂) → False := by
     intro w hw hcov
-    obtain ⟨A, hAτ, hA, hAw, hvan⟩ := cupPowerVanishes_sublevel hU₁.measurableSet h₁ hdiv hE hw
+    obtain ⟨A, hAτ, hA, hAw, hvan⟩ := cupPowerVanishes_sublevel hU₁.measurableSet h₁ hE hw
     obtain ⟨O, l, hO, hOτ, hl, hlc, hOw⟩ := exists_open_label h₂ hfin hE
     exact hE.detects (cupPowerVanishes_of_union hE.continuous_involution hE.involutive hE.free hA hAτ
       hO hOτ (fun x => (hcov x).imp (hAw x) (hOw x)) hl hlc hvan)

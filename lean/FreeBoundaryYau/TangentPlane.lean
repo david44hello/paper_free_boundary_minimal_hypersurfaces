@@ -140,6 +140,14 @@ private lemma tangentConeAt_le_derivative_range {k m : ℕ} {f : Euc k → Euc m
       | tauto
     exact cone_limit_mem_range hf hD hinv c d hseq.1 hseq.2.1 hseq.2.2
 
+/-- The tangent cone of the image of an immersion lies in the range of the derivative. -/
+theorem tangentConeAt_subset_range {k m : ℕ} {f : Euc k → Euc m}
+    {D : Euc k →L[ℝ] Euc m} {y : Euc k} {T : Set (Euc m)}
+    (hf : HasFDerivAt f D y) (hD : Function.Injective D)
+    (hinv : ∀ V ∈ 𝓝 y, ∀ᶠ p in 𝓝[T] (f y), ∃ z ∈ V, f z = p) :
+    tangentConeAt ℝ T (f y) ⊆ LinearMap.range D.toLinearMap :=
+  tangentConeAt_le_derivative_range hf hD hinv
+
 private lemma derivative_mem_tangentConeAt {k m : ℕ} {f : Euc k → Euc m}
     {D : Euc k →L[ℝ] Euc m} {y : Euc k} {T : Set (Euc m)}
     (hf : HasFDerivAt f D y) (hsub : ∀ᶠ z in 𝓝 y, f z ∈ T)
